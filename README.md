@@ -2,7 +2,7 @@
 
 A complete ML-powered road accident detection and emergency notification system.
 
-## ✅ Features
+##  Features
 
 | Feature | Status |
 |---|---|
