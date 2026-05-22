@@ -1,0 +1,11 @@
+{
+  "trained_at": "2026-03-10",
+  "best_model": "GradientBoosting",
+  "f1_score": 1.0,
+  "precision": 1.0,
+  "recall": 1.0,
+  "n_samples": 6000,
+  "feature_dim": 96,
+  "model_file": "accident_model.pkl",
+  "threshold": 0.45
+}

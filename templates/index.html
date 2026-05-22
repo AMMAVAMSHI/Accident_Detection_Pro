@@ -1,0 +1,1422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>GuardNet Pro — Accident Detection System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+:root {
+  --bg0:#03050a; --bg1:#070c13; --bg2:#0c1220; --bg3:#111a2b; --bg4:#172032;
+  --surface:#1c2840; --border:rgba(0,220,130,.10); --border2:rgba(0,220,130,.22);
+  --accent:#00dc82; --accent2:#00b8d9; --accent3:#7c3aed;
+  --red:#ff3d71; --orange:#ff7849; --yellow:#ffd166;
+  --white:#e2eaf7; --muted:#4e637d; --muted2:#7f97b5;
+  --critical:#ff1744; --high:#ff6d00; --medium:#ffc400;
+  --font-h:'Syne',sans-serif; --font-m:'JetBrains Mono',monospace; --font-b:'DM Sans',sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg0);color:var(--white);font-family:var(--font-b);min-height:100vh;overflow-x:hidden}
+body::before{content:'';position:fixed;inset:0;
+  background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,.04) 2px,rgba(0,0,0,.04) 4px);
+  pointer-events:none;z-index:9000}
+
+/* ── SIDEBAR ── */
+.sidebar{position:fixed;left:0;top:0;bottom:0;width:64px;background:var(--bg1);
+  border-right:1px solid var(--border);display:flex;flex-direction:column;
+  align-items:center;padding:14px 0;z-index:200;transition:width .28s cubic-bezier(.4,0,.2,1)}
+.sidebar:hover{width:210px}
+.sidebar:hover .sl{opacity:1;transform:translateX(0)}
+.logo{width:38px;height:38px;border-radius:10px;flex-shrink:0;
+  background:linear-gradient(135deg,var(--accent) 0%,var(--accent2) 100%);
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--font-h);font-weight:800;font-size:15px;color:#000;margin-bottom:28px;
+  box-shadow:0 0 18px rgba(0,220,130,.35)}
+.snav{display:flex;flex-direction:column;gap:2px;width:100%;padding:0 8px}
+.si{display:flex;align-items:center;gap:12px;padding:11px 10px;border-radius:9px;
+  cursor:pointer;transition:all .18s;color:var(--muted);white-space:nowrap;
+  overflow:hidden;position:relative;font-size:13px;font-weight:500}
+.si:hover,.si.on{background:rgba(0,220,130,.09);color:var(--accent)}
+.si.on::before{content:'';position:absolute;left:0;top:22%;bottom:22%;width:3px;
+  border-radius:2px;background:var(--accent)}
+.si i{width:18px;text-align:center;flex-shrink:0;font-size:14px}
+.sl{opacity:0;transform:translateX(-6px);transition:all .18s .04s}
+.sbadge{margin-left:auto;background:var(--critical);color:#fff;font-size:10px;
+  font-weight:700;min-width:18px;height:18px;border-radius:9px;
+  display:flex;align-items:center;justify-content:center;padding:0 4px;flex-shrink:0}
+
+/* ── MAIN ── */
+.main{margin-left:64px;min-height:100vh;display:flex;flex-direction:column}
+
+/* ── TOPBAR ── */
+.topbar{height:58px;flex-shrink:0;background:rgba(7,12,19,.96);
+  border-bottom:1px solid var(--border);backdrop-filter:blur(20px);
+  display:flex;align-items:center;gap:14px;padding:0 22px;
+  position:sticky;top:0;z-index:100}
+.tb-brand{font-family:var(--font-h);font-weight:800;font-size:17px;letter-spacing:-.4px}
+.tb-brand span{background:linear-gradient(90deg,var(--accent),var(--accent2));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.tb-sub{color:var(--muted);font-size:11px;font-family:var(--font-m)}
+.tb-sp{flex:1}
+.live-dot{width:8px;height:8px;border-radius:50%;background:var(--accent);animation:pdot 2s infinite}
+@keyframes pdot{0%,100%{box-shadow:0 0 0 0 rgba(0,220,130,.45)}50%{box-shadow:0 0 0 6px rgba(0,220,130,0)}}
+.tb-chip{display:flex;align-items:center;gap:7px;padding:5px 13px;border-radius:8px;
+  background:var(--bg3);border:1px solid var(--border);font-family:var(--font-m);font-size:11px}
+.tb-chip span{color:var(--accent);font-weight:700}
+
+/* ── PAGES ── */
+.page{flex:1;padding:22px;display:none}
+.page.on{display:block}
+.ph{display:flex;align-items:center;gap:10px;margin-bottom:22px}
+.pt{font-family:var(--font-h);font-size:21px;font-weight:700;letter-spacing:-.2px}
+.ptag{padding:2px 9px;border-radius:20px;background:rgba(0,220,130,.09);
+  border:1px solid var(--border2);color:var(--accent);font-size:10px;
+  font-family:var(--font-m);text-transform:uppercase;letter-spacing:.5px}
+.ph-sp{flex:1}
+
+/* ── KPI CARDS ── */
+.kgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:24px}
+.kc{background:var(--bg2);border:1px solid var(--border);border-radius:13px;
+  padding:18px;position:relative;overflow:hidden;transition:all .2s}
+.kc:hover{border-color:var(--border2);transform:translateY(-2px)}
+.kc::before{content:'';position:absolute;top:0;left:0;right:0;height:2px}
+.kc.g::before{background:linear-gradient(90deg,var(--accent),transparent)}
+.kc.b::before{background:linear-gradient(90deg,var(--accent2),transparent)}
+.kc.r::before{background:linear-gradient(90deg,var(--critical),transparent)}
+.kc.p::before{background:linear-gradient(90deg,var(--accent3),transparent)}
+.ki{width:36px;height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:15px;margin-bottom:12px}
+.ki.g{background:rgba(0,220,130,.1);color:var(--accent)}
+.ki.b{background:rgba(0,184,217,.1);color:var(--accent2)}
+.ki.r{background:rgba(255,23,68,.1);color:var(--critical)}
+.ki.p{background:rgba(124,58,237,.1);color:var(--accent3)}
+.kv{font-family:var(--font-m);font-size:26px;font-weight:700;line-height:1;margin-bottom:4px}
+.kl{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+
+/* ── CAMERA GRID ── */
+.cgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-bottom:24px}
+.cam-card{background:var(--bg2);border:1px solid var(--border);border-radius:13px;overflow:hidden;transition:all .2s}
+.cam-card:hover{border-color:var(--border2)}
+.cam-head{display:flex;align-items:center;gap:9px;padding:10px 14px;background:var(--bg3);border-bottom:1px solid var(--border)}
+.cam-id{font-family:var(--font-m);font-size:11px;color:var(--accent);font-weight:700}
+.cam-name{font-size:12px;color:var(--muted2);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cam-status{font-size:10px;padding:2px 8px;border-radius:10px;font-family:var(--font-m)}
+.cam-status.on{background:rgba(0,220,130,.12);color:var(--accent);border:1px solid rgba(0,220,130,.2)}
+.cam-status.off{background:rgba(255,61,113,.1);color:var(--red);border:1px solid rgba(255,61,113,.2)}
+.cam-feed{position:relative;background:#000;aspect-ratio:16/9;overflow:hidden}
+.cam-feed img{width:100%;height:100%;object-fit:cover;display:block}
+.cam-overlay{position:absolute;bottom:0;left:0;right:0;
+  background:linear-gradient(transparent,rgba(0,0,0,.7));padding:8px 12px}
+.cam-info{font-family:var(--font-m);font-size:10px;color:rgba(255,255,255,.6)}
+.cam-alert{position:absolute;inset:0;background:rgba(255,23,68,.15);
+  border:2px solid var(--critical);display:none;align-items:center;justify-content:center;
+  font-family:var(--font-h);font-weight:800;font-size:16px;color:var(--critical);
+  text-shadow:0 0 20px var(--critical);animation:flashBorder 1s infinite}
+@keyframes flashBorder{0%,100%{border-color:var(--critical)}50%{border-color:transparent}}
+.cam-alert.show{display:flex}
+
+/* ── ALERT TOAST ── */
+#alert-container{position:fixed;top:70px;right:18px;z-index:5000;
+  display:flex;flex-direction:column;gap:10px;width:340px}
+.alert-toast{background:var(--bg3);border:1px solid var(--critical);border-radius:12px;
+  padding:14px;animation:slideIn .3s cubic-bezier(.4,0,.2,1);position:relative;overflow:hidden}
+.alert-toast::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--critical)}
+.at-head{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.at-icon{font-size:18px;color:var(--critical)}
+.at-title{font-family:var(--font-h);font-weight:700;font-size:14px;color:var(--critical);flex:1}
+.at-close{color:var(--muted);cursor:pointer;font-size:13px;padding:2px}
+.at-close:hover{color:var(--white)}
+.at-body{font-size:12px;color:var(--muted2);line-height:1.5}
+.at-body strong{color:var(--white)}
+.at-maps{display:inline-flex;align-items:center;gap:5px;margin-top:8px;
+  color:var(--accent2);font-size:11px;text-decoration:none;font-family:var(--font-m)}
+.at-maps:hover{color:var(--accent)}
+@keyframes slideIn{from{transform:translateX(100%);opacity:0}to{transform:translateX(0);opacity:1}}
+
+/* ── SECTION ── */
+.sec{background:var(--bg2);border:1px solid var(--border);border-radius:13px;margin-bottom:18px}
+.sec-head{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--border)}
+.sec-title{font-family:var(--font-h);font-weight:700;font-size:14px}
+.sec-sp{flex:1}
+.sec-body{padding:18px}
+
+/* ── BUTTONS ── */
+.btn{display:inline-flex;align-items:center;gap:7px;padding:8px 16px;border-radius:8px;
+  border:none;cursor:pointer;font-size:13px;font-weight:500;transition:all .18s;font-family:var(--font-b)}
+.btn-primary{background:var(--accent);color:#000}
+.btn-primary:hover{background:#00ff99;transform:translateY(-1px)}
+.btn-outline{background:transparent;color:var(--accent);border:1px solid var(--border2)}
+.btn-outline:hover{background:rgba(0,220,130,.08)}
+.btn-danger{background:rgba(255,61,113,.12);color:var(--red);border:1px solid rgba(255,61,113,.2)}
+.btn-danger:hover{background:rgba(255,61,113,.22)}
+.btn-sm{padding:5px 11px;font-size:12px}
+.btn-blue{background:rgba(0,184,217,.12);color:var(--accent2);border:1px solid rgba(0,184,217,.2)}
+.btn-blue:hover{background:rgba(0,184,217,.22)}
+.btn-icon{width:30px;height:30px;padding:0;justify-content:center}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none!important}
+
+/* ── FORMS ── */
+.form-row{display:grid;gap:12px;margin-bottom:14px}
+.form-row.cols-2{grid-template-columns:1fr 1fr}
+.form-row.cols-3{grid-template-columns:1fr 1fr 1fr}
+.fg{display:flex;flex-direction:column;gap:5px}
+.fg label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;font-family:var(--font-m)}
+.fg input,.fg select,.fg textarea{background:var(--bg3);border:1px solid var(--border);border-radius:8px;
+  padding:9px 12px;color:var(--white);font-size:13px;font-family:var(--font-b);transition:border-color .18s;width:100%}
+.fg input:focus,.fg select:focus,.fg textarea:focus{outline:none;border-color:var(--accent)}
+.fg select option{background:var(--bg3)}
+.fg textarea{resize:vertical;min-height:70px}
+
+/* ── TABLE ── */
+.tbl{width:100%;border-collapse:collapse}
+.tbl th{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;
+  font-family:var(--font-m);padding:10px 14px;border-bottom:1px solid var(--border);text-align:left;font-weight:500}
+.tbl td{padding:10px 14px;border-bottom:1px solid rgba(0,220,130,.04);font-size:12px;vertical-align:middle}
+.tbl tr:last-child td{border-bottom:none}
+.tbl tr:hover td{background:rgba(255,255,255,.02)}
+.tbl-id{font-family:var(--font-m);color:var(--accent);font-weight:700}
+.tbl-cam{font-family:var(--font-m);font-size:11px;color:var(--muted2)}
+.tbl-time{font-family:var(--font-m);font-size:11px;color:var(--muted)}
+
+/* ── SEVERITY BADGES ── */
+.sev{padding:2px 9px;border-radius:10px;font-size:10px;font-weight:700;font-family:var(--font-m);text-transform:uppercase}
+.sev.CRITICAL{background:rgba(255,23,68,.15);color:var(--critical);border:1px solid rgba(255,23,68,.3)}
+.sev.HIGH{background:rgba(255,109,0,.12);color:var(--high);border:1px solid rgba(255,109,0,.25)}
+.sev.MEDIUM{background:rgba(255,196,0,.12);color:var(--medium);border:1px solid rgba(255,196,0,.25)}
+
+/* ── UPLOAD AREA ── */
+.upload-zone{border:2px dashed var(--border);border-radius:13px;padding:40px;
+  text-align:center;cursor:pointer;transition:all .2s;background:var(--bg3)}
+.upload-zone:hover,.upload-zone.drag{border-color:var(--accent);background:rgba(0,220,130,.04)}
+.upload-zone i{font-size:36px;color:var(--muted);margin-bottom:14px;display:block}
+.upload-zone.drag i{color:var(--accent)}
+.upload-zone h3{font-family:var(--font-h);font-weight:700;font-size:15px;margin-bottom:6px}
+.upload-zone p{font-size:12px;color:var(--muted);margin-bottom:14px}
+.upload-input{display:none}
+
+/* ── PROGRESS BAR ── */
+.prog-bar{height:6px;background:var(--bg3);border-radius:3px;overflow:hidden;margin:8px 0}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));
+  border-radius:3px;transition:width .3s;width:0%}
+
+/* ── RESULT CARD ── */
+.result-card{background:var(--bg3);border-radius:10px;padding:16px;margin-top:16px}
+.result-card.accident{border:1px solid var(--critical);background:rgba(255,23,68,.06)}
+.result-card.safe{border:1px solid rgba(0,220,130,.3);background:rgba(0,220,130,.04)}
+.result-img{width:100%;border-radius:8px;margin-top:10px;border:1px solid var(--border)}
+
+/* ── CONTACT LIST ── */
+.contact-item{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--border)}
+.contact-item:last-child{border-bottom:none}
+.ci-avatar{width:38px;height:38px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0}
+.ci-avatar.POLICE{background:rgba(0,184,217,.12);color:var(--accent2)}
+.ci-avatar.HOSPITAL{background:rgba(255,23,68,.1);color:var(--critical)}
+.ci-avatar.TRAFFIC{background:rgba(255,196,0,.1);color:var(--medium)}
+.ci-avatar.ADMIN{background:rgba(124,58,237,.1);color:var(--accent3)}
+.ci-name{font-weight:600;font-size:13px;margin-bottom:2px}
+.ci-detail{font-size:11px;color:var(--muted);font-family:var(--font-m)}
+.ci-role{font-size:10px;padding:2px 7px;border-radius:8px;font-family:var(--font-m);text-transform:uppercase;font-weight:700}
+.ci-active{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.ci-active.yes{background:var(--accent)}
+.ci-active.no{background:var(--muted)}
+.ci-actions{margin-left:auto;display:flex;gap:6px}
+
+/* ── SMTP STATUS ── */
+.smtp-status{display:flex;align-items:center;gap:8px;padding:12px 14px;border-radius:9px;margin-bottom:16px}
+.smtp-status.ok{background:rgba(0,220,130,.08);border:1px solid rgba(0,220,130,.2)}
+.smtp-status.warn{background:rgba(255,196,0,.08);border:1px solid rgba(255,196,0,.2)}
+.smtp-status i{font-size:16px}
+.smtp-status.ok i{color:var(--accent)}
+.smtp-status.warn i{color:var(--medium)}
+
+/* ── NOTIFICATION LOG ── */
+.notif-item{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border)}
+.notif-item:last-child{border-bottom:none}
+.notif-ch{font-size:10px;padding:2px 7px;border-radius:8px;font-family:var(--font-m);font-weight:700;text-transform:uppercase}
+.notif-ch.EMAIL{background:rgba(0,184,217,.12);color:var(--accent2)}
+.notif-ch.SMS{background:rgba(0,220,130,.12);color:var(--accent)}
+.notif-status{font-size:10px;font-family:var(--font-m)}
+.notif-status.SENT{color:var(--accent)}
+.notif-status.FAILED{color:var(--red)}
+.notif-status.SIMULATED{color:var(--medium)}
+
+/* ── MODAL ── */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:3000;
+  display:none;align-items:center;justify-content:center;backdrop-filter:blur(4px)}
+.modal-overlay.on{display:flex}
+.modal{background:var(--bg2);border:1px solid var(--border2);border-radius:16px;
+  padding:24px;width:520px;max-width:95vw;max-height:90vh;overflow-y:auto}
+.modal-head{display:flex;align-items:center;gap:10px;margin-bottom:20px}
+.modal-title{font-family:var(--font-h);font-weight:700;font-size:17px;flex:1}
+.modal-close{color:var(--muted);cursor:pointer;font-size:18px;padding:4px}
+.modal-close:hover{color:var(--white)}
+
+/* ── GPS LINK ── */
+.gps-link{display:inline-flex;align-items:center;gap:5px;color:var(--accent2);
+  font-size:11px;text-decoration:none;font-family:var(--font-m)}
+.gps-link:hover{color:var(--accent)}
+
+/* ── MISC ── */
+.tag{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:8px;
+  font-size:10px;font-family:var(--font-m);font-weight:600;text-transform:uppercase}
+.tag.video{background:rgba(124,58,237,.12);color:var(--accent3);border:1px solid rgba(124,58,237,.2)}
+.tag.image{background:rgba(0,184,217,.12);color:var(--accent2);border:1px solid rgba(0,184,217,.2)}
+.tag.webcam{background:rgba(0,220,130,.1);color:var(--accent);border:1px solid rgba(0,220,130,.2)}
+.empty{text-align:center;padding:40px;color:var(--muted);font-size:13px}
+.empty i{font-size:32px;display:block;margin-bottom:10px;opacity:.4}
+.divider{height:1px;background:var(--border);margin:16px 0}
+.info-box{background:var(--bg3);border-radius:8px;padding:12px 14px;font-size:12px;color:var(--muted2);border-left:3px solid var(--accent2)}
+.warn-box{background:rgba(255,196,0,.06);border-radius:8px;padding:12px 14px;font-size:12px;color:var(--medium);border-left:3px solid var(--medium)}
+.badge-count{display:inline-flex;align-items:center;justify-content:center;
+  min-width:20px;height:20px;border-radius:10px;background:var(--critical);
+  color:#fff;font-size:10px;font-weight:700;padding:0 5px;font-family:var(--font-m)}
+</style>
+</head>
+<body>
+
+<!-- ── SIDEBAR ── -->
+<nav class="sidebar">
+  <div class="logo">AD</div>
+  <div class="snav">
+    <div class="si on" onclick="showPage('dashboard')">
+      <i class="fas fa-chart-line"></i>
+      <span class="sl">Dashboard</span>
+    </div>
+    <div class="si" onclick="showPage('cameras')">
+      <i class="fas fa-video"></i>
+      <span class="sl">Cameras</span>
+    </div>
+    <div class="si" onclick="showPage('upload')">
+      <i class="fas fa-cloud-upload-alt"></i>
+      <span class="sl">Upload Media</span>
+    </div>
+    <div class="si" onclick="showPage('incidents')">
+      <i class="fas fa-exclamation-triangle"></i>
+      <span class="sl">Incidents</span>
+      <span class="sbadge" id="inc-badge">0</span>
+    </div>
+    <div class="si" onclick="showPage('contacts')">
+      <i class="fas fa-address-book"></i>
+      <span class="sl">Contacts</span>
+    </div>
+    <div class="si" onclick="showPage('settings')">
+      <i class="fas fa-cog"></i>
+      <span class="sl">Settings</span>
+    </div>
+  </div>
+</nav>
+
+<!-- ── MAIN ── -->
+<div class="main">
+  <div class="topbar">
+    <div>
+      <div class="tb-brand">Accident<span>Detection</span> Pro</div>
+      <div class="tb-sub">Real-Time Accident Detection System</div>
+    </div>
+    <div class="tb-sp"></div>
+    <div class="live-dot"></div>
+    <div class="tb-chip"><i class="fas fa-clock"></i><span id="sys-time">--:--:--</span></div>
+    <div class="tb-chip"><i class="fas fa-server"></i>UPTIME <span id="uptime">00:00:00</span></div>
+    <div class="tb-chip"><i class="fas fa-camera"></i>CAMS <span id="cam-count">4</span></div>
+  </div>
+
+  <!-- ── DASHBOARD ── -->
+  <div id="page-dashboard" class="page on">
+    <div class="ph">
+      <div class="pt">Live Dashboard</div>
+      <div class="ptag">Real-Time</div>
+      <div class="ph-sp"></div>
+      <button class="btn btn-outline btn-sm" onclick="refreshAll()">
+        <i class="fas fa-sync-alt"></i> Refresh
+      </button>
+    </div>
+
+    <div class="kgrid">
+      <div class="kc g"><div class="ki g"><i class="fas fa-camera"></i></div>
+        <div class="kv" id="k-cams">4</div><div class="kl">Active Cameras</div></div>
+      <div class="kc r"><div class="ki r"><i class="fas fa-exclamation-triangle"></i></div>
+        <div class="kv" id="k-total">0</div><div class="kl">Total Incidents</div></div>
+      <div class="kc b"><div class="ki b"><i class="fas fa-clock"></i></div>
+        <div class="kv" id="k-hour">0</div><div class="kl">Last Hour</div></div>
+      <div class="kc p"><div class="ki p"><i class="fas fa-bell"></i></div>
+        <div class="kv" id="k-contacts">0</div><div class="kl">Alert Contacts</div></div>
+    </div>
+
+    <div class="cgrid" id="cam-grid">
+      <!-- cameras injected by JS -->
+    </div>
+
+    <div class="sec">
+      <div class="sec-head">
+        <i class="fas fa-history" style="color:var(--accent)"></i>
+        <div class="sec-title">Live Event Feed</div>
+        <div class="sec-sp"></div>
+        <div class="tb-chip" style="font-size:11px">Auto-updating</div>
+      </div>
+      <div class="sec-body" style="padding:0">
+        <div id="event-feed" style="max-height:320px;overflow-y:auto">
+          <div class="empty"><i class="fas fa-shield-alt"></i>Monitoring — no accidents detected</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── CAMERAS ── -->
+  <div id="page-cameras" class="page">
+    <div class="ph">
+      <div class="pt">Camera Management</div>
+      <div class="ptag">Live Feeds</div>
+      <div class="ph-sp"></div>
+      <button class="btn btn-primary btn-sm" onclick="openModal('modal-addcam')">
+        <i class="fas fa-plus"></i> Add Camera
+      </button>
+    </div>
+
+    <div id="cam-detail-grid" class="cgrid">
+      <!-- cameras rendered by JS -->
+    </div>
+
+    <div class="info-box">
+      <i class="fas fa-info-circle"></i>
+      <strong>Tip:</strong> CAM-01 connects to your PC webcam. For IP cameras, enter an RTSP URL (rtsp://user:pass@IP:554/stream).
+      You can also enter a local video file path for testing.
+    </div>
+  </div>
+
+  <!-- ── UPLOAD ── -->
+  <div id="page-upload" class="page">
+    <div class="ph">
+      <div class="pt">Upload Media for Detection</div>
+      <div class="ptag">Image & Video</div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:18px">
+
+      <!-- VIDEO UPLOAD -->
+      <div class="sec">
+        <div class="sec-head">
+          <i class="fas fa-film" style="color:var(--accent3)"></i>
+          <div class="sec-title">Video File Upload</div>
+        </div>
+        <div class="sec-body">
+          <div class="upload-zone" id="video-zone" onclick="document.getElementById('video-input').click()"
+               ondragover="handleDrag(event,'video-zone')" ondragleave="handleDragLeave(event,'video-zone')"
+               ondrop="handleDrop(event,'video')">
+            <i class="fas fa-film"></i>
+            <h3>Drop Video Here</h3>
+            <p>MP4, AVI, MOV, MKV, WebM, FLV — up to 500MB</p>
+            <button class="btn btn-outline btn-sm" onclick="event.stopPropagation()">Browse Files</button>
+          </div>
+          <input type="file" id="video-input" class="upload-input" accept="video/*" onchange="handleVideoSelect(this)">
+
+          <div class="divider"></div>
+          <div class="form-row cols-2">
+            <div class="fg">
+              <label>Location Name</label>
+              <input type="text" id="vid-location" placeholder="e.g. NH-44 Hyderabad" value="Uploaded Video">
+            </div>
+            <div class="fg">
+              <label>GPS Latitude</label>
+              <input type="number" id="vid-lat" placeholder="17.385044" value="17.385044" step="0.000001">
+            </div>
+          </div>
+          <div class="form-row cols-2">
+            <div class="fg">
+              <label>GPS Longitude</label>
+              <input type="number" id="vid-lon" placeholder="78.486671" value="78.486671" step="0.000001">
+            </div>
+            <div class="fg" style="justify-content:flex-end">
+              <label>&nbsp;</label>
+              <button class="btn btn-primary" id="vid-btn" onclick="uploadVideo()" disabled>
+                <i class="fas fa-search"></i> Analyze Video
+              </button>
+            </div>
+          </div>
+
+          <div id="vid-progress" style="display:none">
+            <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:4px">
+              <span id="vid-prog-label">Processing...</span>
+              <span id="vid-prog-pct">0%</span>
+            </div>
+            <div class="prog-bar"><div class="prog-fill" id="vid-prog-fill"></div></div>
+          </div>
+
+          <div id="vid-result"></div>
+        </div>
+      </div>
+
+      <!-- IMAGE UPLOAD -->
+      <div class="sec">
+        <div class="sec-head">
+          <i class="fas fa-image" style="color:var(--accent2)"></i>
+          <div class="sec-title">Image Upload</div>
+        </div>
+        <div class="sec-body">
+          <div class="upload-zone" id="img-zone" onclick="document.getElementById('img-input').click()"
+               ondragover="handleDrag(event,'img-zone')" ondragleave="handleDragLeave(event,'img-zone')"
+               ondrop="handleDrop(event,'image')">
+            <i class="fas fa-image"></i>
+            <h3>Drop Image Here</h3>
+            <p>JPG, PNG, BMP, WebP — up to 20MB</p>
+            <button class="btn btn-outline btn-sm" onclick="event.stopPropagation()">Browse Files</button>
+          </div>
+          <input type="file" id="img-input" class="upload-input" accept="image/*" onchange="handleImageSelect(this)">
+
+          <div class="divider"></div>
+          <div class="form-row cols-2">
+            <div class="fg">
+              <label>Location Name</label>
+              <input type="text" id="img-location" placeholder="e.g. Ring Road Junction" value="Uploaded Image">
+            </div>
+            <div class="fg">
+              <label>GPS Latitude</label>
+              <input type="number" id="img-lat" placeholder="17.385044" value="17.385044" step="0.000001">
+            </div>
+          </div>
+          <div class="form-row cols-2">
+            <div class="fg">
+              <label>GPS Longitude</label>
+              <input type="number" id="img-lon" placeholder="78.486671" value="78.486671" step="0.000001">
+            </div>
+            <div class="fg" style="justify-content:flex-end">
+              <label>&nbsp;</label>
+              <button class="btn btn-primary" id="img-btn" onclick="uploadImage()" disabled>
+                <i class="fas fa-search"></i> Analyze Image
+              </button>
+            </div>
+          </div>
+
+          <div id="img-result"></div>
+        </div>
+      </div>
+
+    </div><!-- /grid -->
+
+    <div class="info-box" style="margin-top:0">
+      <i class="fas fa-lightbulb"></i>
+      <strong>How it works:</strong> The ML pipeline analyzes edge patterns, vehicle deformation, and scene chaos to detect accidents.
+      Detected incidents are logged, saved as evidence, and alert emails are sent automatically to all configured contacts.
+    </div>
+  </div>
+
+  <!-- ── INCIDENTS ── -->
+  <div id="page-incidents" class="page">
+    <div class="ph">
+      <div class="pt">Incident Log</div>
+      <div class="ptag">All Events</div>
+      <div class="ph-sp"></div>
+      <div style="display:flex;gap:8px">
+        <select class="fg input" id="inc-filter-hours" onchange="loadIncidents()" style="padding:7px 10px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;color:var(--white);font-size:12px">
+          <option value="">All Time</option>
+          <option value="1">Last 1 Hour</option>
+          <option value="6">Last 6 Hours</option>
+          <option value="24">Last 24 Hours</option>
+          <option value="168">Last 7 Days</option>
+        </select>
+        <button class="btn btn-outline btn-sm" onclick="loadIncidents()"><i class="fas fa-sync-alt"></i></button>
+      </div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-body" style="padding:0">
+        <div id="incidents-table">
+          <div class="empty"><i class="fas fa-shield-alt"></i>No incidents recorded</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── CONTACTS ── -->
+  <div id="page-contacts" class="page">
+    <div class="ph">
+      <div class="pt">Alert Contacts</div>
+      <div class="ptag">Notification Recipients</div>
+      <div class="ph-sp"></div>
+      <button class="btn btn-primary btn-sm" onclick="openModal('modal-contact')">
+        <i class="fas fa-user-plus"></i> Add Contact
+      </button>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 360px;gap:18px">
+      <div>
+        <div class="sec">
+          <div class="sec-head">
+            <i class="fas fa-users" style="color:var(--accent)"></i>
+            <div class="sec-title">Contact List</div>
+            <div class="sec-sp"></div>
+            <div class="tb-chip" id="contact-count-label">0 Active</div>
+          </div>
+          <div class="sec-body" style="padding:0 18px">
+            <div id="contact-list">
+              <div class="empty"><i class="fas fa-users"></i>No contacts configured</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="sec">
+          <div class="sec-head"><i class="fas fa-history" style="color:var(--accent2)"></i>
+            <div class="sec-title">Recent Notifications</div></div>
+          <div class="sec-body" style="padding:0 18px">
+            <div id="notif-log">
+              <div class="empty"><i class="fas fa-bell"></i>No notifications sent</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── SETTINGS ── -->
+  <div id="page-settings" class="page">
+    <div class="ph">
+      <div class="pt">Settings</div>
+      <div class="ptag">Email & System Config</div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:18px">
+
+      <!-- SMTP CONFIG -->
+      <div class="sec">
+        <div class="sec-head">
+          <i class="fas fa-envelope" style="color:var(--accent)"></i>
+          <div class="sec-title">Email (SMTP) Configuration</div>
+        </div>
+        <div class="sec-body">
+          <div id="smtp-status-bar" class="smtp-status warn">
+            <i class="fas fa-exclamation-triangle"></i>
+            <span>Email not configured — notifications are simulated</span>
+          </div>
+
+          <div class="form-row">
+            <div class="fg">
+              <label>Sender Email Address</label>
+              <input type="email" id="smtp-user" placeholder="youremail@gmail.com">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="fg">
+              <label>Email Password / App Password</label>
+              <input type="password" id="smtp-pass" placeholder="Gmail App Password or SMTP password">
+            </div>
+          </div>
+          <div class="form-row cols-2">
+            <div class="fg">
+              <label>SMTP Host</label>
+              <input type="text" id="smtp-host" value="smtp.gmail.com">
+            </div>
+            <div class="fg">
+              <label>SMTP Port</label>
+              <input type="number" id="smtp-port" value="587">
+            </div>
+          </div>
+
+          <div class="warn-box" style="margin-bottom:14px">
+            <i class="fas fa-key"></i>
+            <strong>Gmail users:</strong> Use an <a href="https://myaccount.google.com/apppasswords" target="_blank" style="color:var(--accent2)">App Password</a>
+            (not your regular password). Enable 2FA first, then generate an app password for "Mail".
+          </div>
+
+          <div style="display:flex;gap:8px">
+            <button class="btn btn-primary" onclick="saveSmtp()">
+              <i class="fas fa-save"></i> Save Config
+            </button>
+            <div class="fg" style="flex:1">
+              <input type="email" id="smtp-test-email" placeholder="Test recipient email">
+            </div>
+            <button class="btn btn-blue" onclick="testSmtp()">
+              <i class="fas fa-paper-plane"></i> Send Test
+            </button>
+          </div>
+          <div id="smtp-msg" style="margin-top:10px;font-size:12px"></div>
+        </div>
+      </div>
+
+      <!-- SYSTEM INFO -->
+      <div>
+        <div class="sec" style="margin-bottom:18px">
+          <div class="sec-head">
+            <i class="fas fa-info-circle" style="color:var(--accent2)"></i>
+            <div class="sec-title">System Information</div>
+          </div>
+          <div class="sec-body">
+            <table class="tbl">
+              <tr><td style="color:var(--muted);font-size:12px">System Time</td><td class="tbl-time" id="sys-info-time">—</td></tr>
+              <tr><td style="color:var(--muted);font-size:12px">Uptime</td><td class="tbl-time" id="sys-info-uptime">—</td></tr>
+              <tr><td style="color:var(--muted);font-size:12px">Active Cameras</td><td class="tbl-time" id="sys-info-cams">—</td></tr>
+              <tr><td style="color:var(--muted);font-size:12px">Total Incidents</td><td class="tbl-time" id="sys-info-inc">—</td></tr>
+              <tr><td style="color:var(--muted);font-size:12px">Active Contacts</td><td class="tbl-time" id="sys-info-contacts">—</td></tr>
+              <tr><td style="color:var(--muted);font-size:12px">Email Status</td><td id="sys-info-email">—</td></tr>
+            </table>
+          </div>
+        </div>
+
+        <div class="sec">
+          <div class="sec-head">
+            <i class="fas fa-mobile-alt" style="color:var(--accent3)"></i>
+            <div class="sec-title">SMS (Twilio) — Optional</div>
+          </div>
+          <div class="sec-body">
+            <div class="info-box">
+              To enable real SMS alerts, set these environment variables before starting the server:
+              <br><br>
+              <code style="font-family:var(--font-m);font-size:11px;color:var(--accent)">
+                TWILIO_ACCOUNT_SID=your_sid<br>
+                TWILIO_AUTH_TOKEN=your_token<br>
+                TWILIO_FROM_NUMBER=+1XXXXXXXXXX
+              </code>
+              <br><br>
+              Phone numbers must include country code (e.g. +919876543210).
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</div><!-- /main -->
+
+<!-- ── ALERT TOASTS ── -->
+<div id="alert-container"></div>
+
+<!-- ── MODAL: ADD CAMERA ── -->
+<div id="modal-addcam" class="modal-overlay">
+  <div class="modal">
+    <div class="modal-head">
+      <i class="fas fa-video" style="color:var(--accent)"></i>
+      <div class="modal-title">Add / Update Camera</div>
+      <span class="modal-close" onclick="closeModal('modal-addcam')"><i class="fas fa-times"></i></span>
+    </div>
+    <div class="form-row cols-2">
+      <div class="fg">
+        <label>Camera ID</label>
+        <input type="text" id="nc-id" placeholder="CAM-05">
+      </div>
+      <div class="fg">
+        <label>Camera Name</label>
+        <input type="text" id="nc-name" placeholder="Main Junction – North">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="fg">
+        <label>Source</label>
+        <input type="text" id="nc-source" placeholder="0 = webcam | rtsp://... | nosignal | /path/video.mp4">
+      </div>
+    </div>
+    <div class="form-row cols-2">
+      <div class="fg">
+        <label>Latitude</label>
+        <input type="number" id="nc-lat" value="17.385044" step="0.000001">
+      </div>
+      <div class="fg">
+        <label>Longitude</label>
+        <input type="number" id="nc-lon" value="78.486671" step="0.000001">
+      </div>
+    </div>
+    <div class="info-box" style="margin-bottom:14px;font-size:11px">
+      Source examples: <code style="color:var(--accent)">0</code> (webcam),
+      <code style="color:var(--accent)">rtsp://admin:pass@192.168.1.100:554/live</code> (IP camera),
+      <code style="color:var(--accent)">/home/user/video.mp4</code> (file)
+    </div>
+    <div style="display:flex;gap:8px;justify-content:flex-end">
+      <button class="btn btn-outline" onclick="closeModal('modal-addcam')">Cancel</button>
+      <button class="btn btn-primary" onclick="addCamera()"><i class="fas fa-plus"></i> Add Camera</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── MODAL: ADD CONTACT ── -->
+<div id="modal-contact" class="modal-overlay">
+  <div class="modal">
+    <div class="modal-head">
+      <i class="fas fa-user-plus" style="color:var(--accent)"></i>
+      <div class="modal-title" id="contact-modal-title">Add Alert Contact</div>
+      <span class="modal-close" onclick="closeModal('modal-contact')"><i class="fas fa-times"></i></span>
+    </div>
+    <input type="hidden" id="edit-contact-id">
+    <div class="form-row cols-2">
+      <div class="fg">
+        <label>Full Name</label>
+        <input type="text" id="c-name" placeholder="Dr. Sharma / Inspector Raju">
+      </div>
+      <div class="fg">
+        <label>Role</label>
+        <select id="c-role">
+          <option value="POLICE">Police</option>
+          <option value="HOSPITAL">Hospital</option>
+          <option value="TRAFFIC">Traffic Authority</option>
+          <option value="ADMIN">Admin</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="fg">
+        <label>Email Address</label>
+        <input type="email" id="c-email" placeholder="contact@example.com">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="fg">
+        <label>Phone Number (with country code for SMS)</label>
+        <input type="tel" id="c-phone" placeholder="+919876543210">
+      </div>
+    </div>
+    <div class="warn-box" style="margin-bottom:14px">
+      <i class="fas fa-bell"></i>
+      This contact will receive <strong>email alerts with evidence photos</strong> for every detected accident.
+      SMS is sent if Twilio is configured. Phone number must include country code.
+    </div>
+    <div style="display:flex;gap:8px;justify-content:flex-end">
+      <button class="btn btn-outline" onclick="closeModal('modal-contact')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveContact()"><i class="fas fa-save"></i> Save Contact</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── MODAL: INCIDENT DETAIL ── -->
+<div id="modal-incident" class="modal-overlay">
+  <div class="modal">
+    <div class="modal-head">
+      <i class="fas fa-exclamation-triangle" style="color:var(--critical)"></i>
+      <div class="modal-title">Incident Detail</div>
+      <span class="modal-close" onclick="closeModal('modal-incident')"><i class="fas fa-times"></i></span>
+    </div>
+    <div id="incident-detail-body">loading...</div>
+  </div>
+</div>
+
+<script>
+// ── GLOBAL STATE ─────────────────────────────────────────────────────────────
+let cameras = {};
+let eventSource = null;
+let incidentCount = 0;
+
+// ── PAGE NAV ─────────────────────────────────────────────────────────────────
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('on'));
+  document.querySelectorAll('.si').forEach(s => s.classList.remove('on'));
+  document.getElementById('page-' + name).classList.add('on');
+  event.currentTarget.classList.add('on');
+  if (name === 'incidents') loadIncidents();
+  if (name === 'contacts') { loadContacts(); loadNotifications(); }
+  if (name === 'cameras')   renderCameraDetail();
+  if (name === 'settings')  loadSmtpConfig();
+}
+
+function openModal(id) { document.getElementById(id).classList.add('on'); }
+function closeModal(id) { document.getElementById(id).classList.remove('on'); }
+
+// ── UTILS ────────────────────────────────────────────────────────────────────
+function sevClass(sev) { return sev || 'MEDIUM'; }
+function triggerIcon(t) {
+  if (t === 'upload_video' || t === 'VIDEO_UPLOAD') return '<span class="tag video"><i class="fas fa-film"></i> Video</span>';
+  if (t === 'upload_image' || t === 'IMG_UPLOAD')  return '<span class="tag image"><i class="fas fa-image"></i> Image</span>';
+  return '<span class="tag webcam"><i class="fas fa-video"></i> Webcam</span>';
+}
+function roleIcon(role) {
+  return { POLICE: 'fa-shield-alt', HOSPITAL: 'fa-hospital', TRAFFIC: 'fa-traffic-light', ADMIN: 'fa-user-shield' }[role] || 'fa-user';
+}
+
+// ── STATS & SYSTEM ───────────────────────────────────────────────────────────
+async function refreshStats() {
+  try {
+    const r = await fetch('/api/stats');
+    const d = await r.json();
+    document.getElementById('sys-time').textContent = (d.system_time || '').split(' ')[1] || '';
+    document.getElementById('uptime').textContent = d.uptime || '00:00:00';
+    document.getElementById('cam-count').textContent = d.active_cameras || 0;
+    document.getElementById('k-cams').textContent   = d.active_cameras || 0;
+    document.getElementById('k-total').textContent  = d.db?.total || 0;
+    document.getElementById('k-hour').textContent   = d.db?.last_hour || 0;
+    document.getElementById('k-contacts').textContent = d.db?.contacts || 0;
+
+    // Settings page system info
+    document.getElementById('sys-info-time').textContent    = d.system_time || '—';
+    document.getElementById('sys-info-uptime').textContent  = d.uptime || '—';
+    document.getElementById('sys-info-cams').textContent    = d.active_cameras + ' cameras';
+    document.getElementById('sys-info-inc').textContent     = d.db?.total || 0;
+    document.getElementById('sys-info-contacts').textContent = d.db?.contacts || 0;
+    document.getElementById('sys-info-email').innerHTML = d.smtp_configured
+      ? '<span style="color:var(--accent)"><i class="fas fa-check-circle"></i> Configured</span>'
+      : '<span style="color:var(--medium)"><i class="fas fa-exclamation-triangle"></i> Not configured</span>';
+  } catch(e) {}
+}
+
+// ── CAMERAS ──────────────────────────────────────────────────────────────────
+async function loadCameras() {
+  try {
+    const r = await fetch('/api/cameras');
+    cameras = {};
+    (await r.json()).forEach(c => cameras[c.id] = c);
+    renderCameraGrid();
+    renderCameraDetail();
+  } catch(e) {}
+}
+
+function renderCameraGrid() {
+  const grid = document.getElementById('cam-grid');
+  if (!grid) return;
+  grid.innerHTML = '';
+  Object.values(cameras).forEach(cam => {
+    const el = document.createElement('div');
+    el.className = 'cam-card';
+    el.id = 'cam-card-' + cam.id;
+    el.innerHTML = `
+      <div class="cam-head">
+        <span class="cam-id">${cam.id}</span>
+        <span class="cam-name">${cam.name}</span>
+        <span class="cam-status ${cam.source !== 'nosignal' ? 'on' : 'off'}">${cam.source !== 'nosignal' ? 'LIVE' : 'NO SIGNAL'}</span>
+      </div>
+      <div class="cam-feed">
+        <img src="/video/${cam.id}" onerror="this.src=''" alt="${cam.id}" loading="lazy">
+        <div class="cam-alert" id="alert-${cam.id}">⚠ ACCIDENT</div>
+        <div class="cam-overlay">
+          <span class="cam-info">${cam.name} — ${cam.lat?.toFixed(4)}, ${cam.lon?.toFixed(4)}</span>
+        </div>
+      </div>`;
+    grid.appendChild(el);
+  });
+}
+
+function renderCameraDetail() {
+  const grid = document.getElementById('cam-detail-grid');
+  if (!grid) return;
+  grid.innerHTML = '';
+  Object.values(cameras).forEach(cam => {
+    const el = document.createElement('div');
+    el.className = 'cam-card';
+    el.innerHTML = `
+      <div class="cam-head">
+        <span class="cam-id">${cam.id}</span>
+        <span class="cam-name">${cam.name}</span>
+        <span class="cam-status ${cam.source !== 'nosignal' ? 'on' : 'off'}">${cam.source !== 'nosignal' ? 'LIVE' : 'DISCONNECTED'}</span>
+        <button class="btn btn-danger btn-icon btn-sm" onclick="deleteCamera('${cam.id}')" title="Remove"><i class="fas fa-trash"></i></button>
+      </div>
+      <div class="cam-feed">
+        <img src="/video/${cam.id}" alt="${cam.id}">
+        <div class="cam-overlay">
+          <span class="cam-info">Source: ${cam.source} | GPS: ${cam.lat?.toFixed(4)}, ${cam.lon?.toFixed(4)}</span>
+        </div>
+      </div>`;
+    grid.appendChild(el);
+  });
+}
+
+async function addCamera() {
+  const id     = document.getElementById('nc-id').value.trim().toUpperCase();
+  const name   = document.getElementById('nc-name').value.trim();
+  const source = document.getElementById('nc-source').value.trim();
+  const lat    = parseFloat(document.getElementById('nc-lat').value) || 17.385;
+  const lon    = parseFloat(document.getElementById('nc-lon').value) || 78.486;
+  if (!id || !source) return alert('Camera ID and Source are required');
+  try {
+    const r = await fetch('/api/cameras/add', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({cam_id:id, name:name||id, source, lat, lon})
+    });
+    const d = await r.json();
+    if (d.error) { alert(d.error); return; }
+    closeModal('modal-addcam');
+    await loadCameras();
+  } catch(e) { alert('Error: ' + e.message); }
+}
+
+async function deleteCamera(camId) {
+  if (!confirm(`Remove camera ${camId}?`)) return;
+  await fetch('/api/cameras/delete', {
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({cam_id: camId})
+  });
+  await loadCameras();
+}
+
+// ── UPLOAD VIDEO ─────────────────────────────────────────────────────────────
+let videoFile = null;
+
+function handleVideoSelect(input) {
+  videoFile = input.files[0];
+  if (videoFile) {
+    const zone = document.getElementById('video-zone');
+    zone.querySelector('h3').textContent = videoFile.name;
+    zone.querySelector('p').textContent = (videoFile.size/1024/1024).toFixed(1) + ' MB';
+    document.getElementById('vid-btn').disabled = false;
+  }
+}
+
+function handleDrag(e, zoneId) { e.preventDefault(); document.getElementById(zoneId).classList.add('drag'); }
+function handleDragLeave(e, zoneId) { document.getElementById(zoneId).classList.remove('drag'); }
+function handleDrop(e, type) {
+  e.preventDefault();
+  const file = e.dataTransfer.files[0];
+  if (!file) return;
+  if (type === 'video') {
+    videoFile = file;
+    document.getElementById('video-zone').querySelector('h3').textContent = file.name;
+    document.getElementById('video-zone').querySelector('p').textContent = (file.size/1024/1024).toFixed(1) + ' MB';
+    document.getElementById('vid-btn').disabled = false;
+    document.getElementById('video-zone').classList.remove('drag');
+  } else {
+    imageFile = file;
+    document.getElementById('img-zone').querySelector('h3').textContent = file.name;
+    document.getElementById('img-zone').querySelector('p').textContent = (file.size/1024/1024).toFixed(1) + ' MB';
+    document.getElementById('img-btn').disabled = false;
+    document.getElementById('img-zone').classList.remove('drag');
+  }
+}
+
+async function uploadVideo() {
+  if (!videoFile) return;
+  const btn = document.getElementById('vid-btn');
+  btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Uploading...';
+  const fd = new FormData();
+  fd.append('file', videoFile);
+  fd.append('location', document.getElementById('vid-location').value);
+  fd.append('lat', document.getElementById('vid-lat').value);
+  fd.append('lon', document.getElementById('vid-lon').value);
+  document.getElementById('vid-progress').style.display = 'block';
+  document.getElementById('vid-result').innerHTML = '';
+  try {
+    const r = await fetch('/api/upload/video', {method:'POST', body:fd});
+    const d = await r.json();
+    if (d.error) { showVidResult({status:'error',error:d.error}); btn.disabled=false; btn.innerHTML='<i class="fas fa-search"></i> Analyze Video'; return; }
+    pollVideoProgress(d.task_id);
+  } catch(e) {
+    showVidResult({status:'error',error:e.message});
+    btn.disabled=false; btn.innerHTML='<i class="fas fa-search"></i> Analyze Video';
+  }
+}
+
+async function pollVideoProgress(taskId) {
+  const poll = setInterval(async () => {
+    try {
+      const r = await fetch('/api/upload/progress/' + taskId);
+      const d = await r.json();
+      const pct = d.progress || 0;
+      document.getElementById('vid-prog-fill').style.width = pct + '%';
+      document.getElementById('vid-prog-pct').textContent = pct + '%';
+      document.getElementById('vid-prog-label').textContent =
+        `Processing frame ${d.frames||0}/${d.total||'?'} — ${d.events||0} accidents detected`;
+      if (d.status === 'complete' || d.status === 'error') {
+        clearInterval(poll);
+        showVidResult(d);
+        const btn = document.getElementById('vid-btn');
+        btn.disabled = false; btn.innerHTML = '<i class="fas fa-search"></i> Analyze Video';
+      }
+    } catch(e) { clearInterval(poll); }
+  }, 1000);
+}
+
+function showVidResult(d) {
+  const el = document.getElementById('vid-result');
+  if (d.status === 'error') {
+    el.innerHTML = `<div class="result-card accident"><i class="fas fa-times-circle" style="color:var(--red)"></i> Error: ${d.error}</div>`; return;
+  }
+  const cls = d.events > 0 ? 'accident' : 'safe';
+  const icon = d.events > 0 ? '🚨' : '✅';
+  el.innerHTML = `<div class="result-card ${cls}">
+    <div style="font-size:22px;margin-bottom:6px">${icon}</div>
+    <div style="font-weight:700;font-size:14px;margin-bottom:6px">
+      ${d.events > 0 ? d.events + ' Accident(s) Detected' : 'No Accidents Detected'}
+    </div>
+    <div style="font-size:12px;color:var(--muted2)">
+      Processed ${d.total_frames||0} frames — ${d.events||0} incidents logged${d.events>0?' — Alerts sent to all contacts':''}
+    </div>
+    ${d.events > 0 ? '<div style="margin-top:8px"><button class="btn btn-outline btn-sm" onclick="showPage(\'incidents\')"><i class="fas fa-list"></i> View in Incidents</button></div>' : ''}
+  </div>`;
+}
+
+// ── UPLOAD IMAGE ─────────────────────────────────────────────────────────────
+let imageFile = null;
+
+function handleImageSelect(input) {
+  imageFile = input.files[0];
+  if (imageFile) {
+    const zone = document.getElementById('img-zone');
+    zone.querySelector('h3').textContent = imageFile.name;
+    zone.querySelector('p').textContent = (imageFile.size/1024/1024).toFixed(2) + ' MB';
+    document.getElementById('img-btn').disabled = false;
+  }
+}
+
+async function uploadImage() {
+  if (!imageFile) return;
+  const btn = document.getElementById('img-btn');
+  btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Analyzing...';
+  document.getElementById('img-result').innerHTML = '';
+  const fd = new FormData();
+  fd.append('file', imageFile);
+  fd.append('location', document.getElementById('img-location').value);
+  fd.append('lat', document.getElementById('img-lat').value);
+  fd.append('lon', document.getElementById('img-lon').value);
+  try {
+    const r = await fetch('/api/upload/image', {method:'POST', body:fd});
+    const d = await r.json();
+    if (d.error) {
+      document.getElementById('img-result').innerHTML = `<div class="result-card accident">Error: ${d.error}</div>`;
+    } else {
+      showImageResult(d);
+    }
+  } catch(e) {
+    document.getElementById('img-result').innerHTML = `<div class="result-card accident">Error: ${e.message}</div>`;
+  } finally {
+    btn.disabled = false; btn.innerHTML = '<i class="fas fa-search"></i> Analyze Image';
+  }
+}
+
+function showImageResult(d) {
+  const el = document.getElementById('img-result');
+  const isAcc = d.accident_detected;
+  const conf = ((d.confidence||0)*100).toFixed(1);
+  const cls = isAcc ? 'accident' : 'safe';
+  el.innerHTML = `
+    <div class="result-card ${cls}">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+        <span style="font-size:24px">${isAcc ? '🚨' : '✅'}</span>
+        <div>
+          <div style="font-weight:700;font-size:15px">${isAcc ? 'ACCIDENT DETECTED' : 'NO ACCIDENT DETECTED'}</div>
+          <div style="font-size:12px;color:var(--muted2)">
+            Confidence: <strong style="color:${isAcc?'var(--critical)':'var(--accent)'}">${conf}%</strong>
+            ${isAcc ? ' | Severity: <strong>' + d.severity + '</strong>' : ''}
+            | Vehicles: ${d.vehicles_detected||0}
+          </div>
+        </div>
+        ${isAcc && d.incident_id ? `<div class="sev ${d.severity}" style="margin-left:auto">${d.severity}</div>` : ''}
+      </div>
+      ${isAcc ? `<div style="font-size:12px;color:var(--muted2);margin-bottom:10px">
+        Incident #${d.incident_id} logged | 
+        <a class="gps-link" href="${d.gps_link}" target="_blank"><i class="fas fa-map-marker-alt"></i> View on Maps</a> |
+        Alerts sent to all active contacts
+      </div>` : ''}
+      ${d.annotated_image ? `<img src="${d.annotated_image}" class="result-img" alt="Detection result">` : ''}
+    </div>`;
+}
+
+// ── INCIDENTS ────────────────────────────────────────────────────────────────
+async function loadIncidents() {
+  const hours = document.getElementById('inc-filter-hours')?.value;
+  const url = '/api/incidents?limit=200' + (hours ? '&hours=' + hours : '');
+  try {
+    const r = await fetch(url);
+    const rows = await r.json();
+    const el = document.getElementById('incidents-table');
+    if (!rows.length) {
+      el.innerHTML = '<div class="empty"><i class="fas fa-shield-alt"></i>No incidents recorded</div>'; return;
+    }
+    document.getElementById('inc-badge').textContent = rows.length;
+    el.innerHTML = `<div style="overflow-x:auto"><table class="tbl">
+      <thead><tr>
+        <th>#</th><th>Time</th><th>Camera</th><th>Location</th>
+        <th>Severity</th><th>Confidence</th><th>Source</th><th>GPS</th><th></th>
+      </tr></thead>
+      <tbody>${rows.map(inc => `
+        <tr>
+          <td class="tbl-id">#${inc.id}</td>
+          <td class="tbl-time">${(inc.timestamp||'').replace('T',' ').substring(0,19)}</td>
+          <td class="tbl-cam">${inc.cam_id||'—'}</td>
+          <td style="font-size:12px;max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${inc.location||'—'}</td>
+          <td><span class="sev ${inc.severity}">${inc.severity||'?'}</span></td>
+          <td style="font-family:var(--font-m);font-size:12px;color:var(--accent)">${((inc.confidence||0)*100).toFixed(1)}%</td>
+          <td>${triggerIcon(inc.trigger_type)}</td>
+          <td>${inc.lat ? `<a class="gps-link" href="https://maps.google.com/?q=${inc.lat},${inc.lon}" target="_blank"><i class="fas fa-map-marker-alt"></i>${parseFloat(inc.lat).toFixed(4)}</a>` : '—'}</td>
+          <td><button class="btn btn-outline btn-icon btn-sm" onclick="showIncidentDetail(${inc.id})" title="Details"><i class="fas fa-eye"></i></button></td>
+        </tr>`).join('')}
+      </tbody></table></div>`;
+  } catch(e) {}
+}
+
+async function showIncidentDetail(id) {
+  openModal('modal-incident');
+  document.getElementById('incident-detail-body').innerHTML = '<div class="empty"><i class="fas fa-spinner fa-spin"></i> Loading...</div>';
+  try {
+    const [incR, notifR] = await Promise.all([
+      fetch('/api/incidents?limit=1000'),
+      fetch('/api/notifications?incident_id=' + id)
+    ]);
+    const incidents = await incR.json();
+    const notifs = await notifR.json();
+    const inc = incidents.find(i => i.id === id);
+    if (!inc) { document.getElementById('incident-detail-body').innerHTML = 'Not found'; return; }
+    const gps = `https://maps.google.com/?q=${inc.lat},${inc.lon}`;
+    document.getElementById('incident-detail-body').innerHTML = `
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px">
+        <span class="sev ${inc.severity}" style="font-size:13px">${inc.severity}</span>
+        ${triggerIcon(inc.trigger_type)}
+        <span style="font-family:var(--font-m);font-size:12px;color:var(--muted)">ID #${inc.id}</span>
+      </div>
+      <table class="tbl" style="margin-bottom:16px">
+        <tr><td style="color:var(--muted)">Timestamp</td><td>${inc.timestamp}</td></tr>
+        <tr><td style="color:var(--muted)">Camera</td><td>${inc.cam_id}</td></tr>
+        <tr><td style="color:var(--muted)">Location</td><td>${inc.location||'—'}</td></tr>
+        <tr><td style="color:var(--muted)">Confidence</td><td style="color:var(--accent);font-family:var(--font-m)">${((inc.confidence||0)*100).toFixed(1)}%</td></tr>
+        <tr><td style="color:var(--muted)">GPS</td><td><a class="gps-link" href="${gps}" target="_blank"><i class="fas fa-map-marker-alt"></i> ${inc.lat?.toFixed(6)}, ${inc.lon?.toFixed(6)} — Open in Maps</a></td></tr>
+        ${inc.snapshot_path ? `<tr><td style="color:var(--muted)">Evidence</td><td><a class="gps-link" href="/evidence/${inc.snapshot_path.split('/').pop()}" target="_blank"><i class="fas fa-image"></i> View Photo</a></td></tr>` : ''}
+      </table>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:8px;font-family:var(--font-m);text-transform:uppercase;letter-spacing:.5px">
+        Notifications (${notifs.length})
+      </div>
+      <div>
+        ${notifs.length === 0 ? '<div style="color:var(--muted);font-size:12px">No notifications logged</div>' :
+        notifs.map(n => `
+          <div class="notif-item">
+            <span class="notif-ch ${n.channel}">${n.channel}</span>
+            <span style="font-size:12px;flex:1;color:var(--muted2);font-family:var(--font-m)">${n.recipient}</span>
+            <span class="notif-status ${n.status}">${n.status}</span>
+            <span style="font-size:10px;color:var(--muted)">${(n.sent_at||'').substring(11,19)}</span>
+          </div>`).join('')}
+      </div>`;
+  } catch(e) { document.getElementById('incident-detail-body').innerHTML = 'Error: ' + e.message; }
+}
+
+// ── CONTACTS ─────────────────────────────────────────────────────────────────
+async function loadContacts() {
+  try {
+    const r = await fetch('/api/contacts?active_only=false');
+    const contacts = await r.json();
+    const active = contacts.filter(c => c.active).length;
+    document.getElementById('contact-count-label').textContent = active + ' Active';
+    const el = document.getElementById('contact-list');
+    if (!contacts.length) {
+      el.innerHTML = '<div class="empty"><i class="fas fa-users"></i>No contacts</div>'; return;
+    }
+    el.innerHTML = contacts.map(c => `
+      <div class="contact-item">
+        <div class="ci-active ${c.active ? 'yes' : 'no'}" title="${c.active?'Active':'Inactive'}"></div>
+        <div class="ci-avatar ${c.role}"><i class="fas ${roleIcon(c.role)}"></i></div>
+        <div style="flex:1;min-width:0">
+          <div class="ci-name">${c.name} <span class="ci-role" style="background:rgba(0,220,130,.08);color:var(--muted2)">${c.role}</span></div>
+          <div class="ci-detail">${c.email || '—'} ${c.phone ? '| ' + c.phone : ''}</div>
+        </div>
+        <div class="ci-actions">
+          <button class="btn btn-outline btn-icon btn-sm" onclick="editContact(${JSON.stringify(c).replace(/"/g,'&quot;')})" title="Edit"><i class="fas fa-edit"></i></button>
+          <button class="btn btn-danger btn-icon btn-sm" onclick="deleteContact(${c.id},'${c.name}')" title="Delete"><i class="fas fa-trash"></i></button>
+        </div>
+      </div>`).join('');
+  } catch(e) {}
+}
+
+function editContact(c) {
+  document.getElementById('contact-modal-title').textContent = 'Edit Contact';
+  document.getElementById('edit-contact-id').value = c.id;
+  document.getElementById('c-name').value = c.name;
+  document.getElementById('c-role').value = c.role;
+  document.getElementById('c-email').value = c.email || '';
+  document.getElementById('c-phone').value = c.phone || '';
+  openModal('modal-contact');
+}
+
+async function saveContact() {
+  const editId = document.getElementById('edit-contact-id').value;
+  const data = {
+    name:  document.getElementById('c-name').value.trim(),
+    role:  document.getElementById('c-role').value,
+    email: document.getElementById('c-email').value.trim(),
+    phone: document.getElementById('c-phone').value.trim(),
+    active: true
+  };
+  if (!data.name) { alert('Name required'); return; }
+  if (!data.email && !data.phone) { alert('Email or phone required'); return; }
+  const url = editId ? '/api/contacts/update' : '/api/contacts/add';
+  if (editId) data.id = parseInt(editId);
+  try {
+    await fetch(url, {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
+    document.getElementById('edit-contact-id').value = '';
+    document.getElementById('contact-modal-title').textContent = 'Add Alert Contact';
+    ['c-name','c-email','c-phone'].forEach(id => document.getElementById(id).value = '');
+    closeModal('modal-contact');
+    await loadContacts();
+  } catch(e) { alert('Error: ' + e.message); }
+}
+
+async function deleteContact(id, name) {
+  if (!confirm(`Remove contact "${name}"?`)) return;
+  await fetch('/api/contacts/delete', {
+    method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({id})
+  });
+  await loadContacts();
+}
+
+async function loadNotifications() {
+  try {
+    const r = await fetch('/api/notifications?limit=30');
+    const notifs = await r.json();
+    const el = document.getElementById('notif-log');
+    if (!notifs.length) {
+      el.innerHTML = '<div class="empty"><i class="fas fa-bell"></i>No notifications</div>'; return;
+    }
+    el.innerHTML = notifs.map(n => `
+      <div class="notif-item">
+        <span class="notif-ch ${n.channel}">${n.channel}</span>
+        <span style="font-size:11px;flex:1;color:var(--muted2);font-family:var(--font-m);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${n.recipient}</span>
+        <span class="notif-status ${n.status}">${n.status}</span>
+        <span style="font-size:10px;color:var(--muted)">#${n.incident_id}</span>
+      </div>`).join('');
+  } catch(e) {}
+}
+
+// ── SMTP ─────────────────────────────────────────────────────────────────────
+async function loadSmtpConfig() {
+  try {
+    const r = await fetch('/api/smtp/config');
+    const d = await r.json();
+    document.getElementById('smtp-user').value = d.user || '';
+    document.getElementById('smtp-host').value = d.host || 'smtp.gmail.com';
+    document.getElementById('smtp-port').value = d.port || 587;
+    if (!document.getElementById('smtp-pass').value && d.password_set) {
+      document.getElementById('smtp-pass').placeholder = '••••••• (saved — enter new to change)';
+    }
+    updateSmtpStatusBar(d.password_set && d.user);
+  } catch(e) {}
+}
+
+function updateSmtpStatusBar(ok) {
+  const bar = document.getElementById('smtp-status-bar');
+  bar.className = 'smtp-status ' + (ok ? 'ok' : 'warn');
+  bar.innerHTML = ok
+    ? '<i class="fas fa-check-circle"></i><span>Email configured — alerts will be sent automatically</span>'
+    : '<i class="fas fa-exclamation-triangle"></i><span>Email not configured — configure below to enable real email alerts</span>';
+}
+
+async function saveSmtp() {
+  const user = document.getElementById('smtp-user').value.trim();
+  const pass = document.getElementById('smtp-pass').value.trim();
+  const host = document.getElementById('smtp-host').value.trim();
+  const port = document.getElementById('smtp-port').value;
+  if (!user) { showSmtpMsg('Email address is required', 'red'); return; }
+  if (!pass) { showSmtpMsg('Password is required', 'red'); return; }
+  try {
+    const r = await fetch('/api/smtp/save', {
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({user,password:pass,host,port})
+    });
+    const d = await r.json();
+    if (d.error) { showSmtpMsg(d.error, 'red'); return; }
+    showSmtpMsg('✅ ' + d.message, 'green');
+    updateSmtpStatusBar(true);
+  } catch(e) { showSmtpMsg('Error: ' + e.message, 'red'); }
+}
+
+async function testSmtp() {
+  const email = document.getElementById('smtp-test-email').value.trim();
+  if (!email) { showSmtpMsg('Enter a test email address', 'red'); return; }
+  showSmtpMsg('<i class="fas fa-spinner fa-spin"></i> Sending test...', 'muted');
+  try {
+    const r = await fetch('/api/smtp/test', {
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({email})
+    });
+    const d = await r.json();
+    if (d.error) { showSmtpMsg('❌ ' + d.error, 'red'); }
+    else { showSmtpMsg('✅ ' + d.message, 'green'); }
+  } catch(e) { showSmtpMsg('Error: ' + e.message, 'red'); }
+}
+
+function showSmtpMsg(msg, color) {
+  const el = document.getElementById('smtp-msg');
+  const colors = {red:'var(--red)',green:'var(--accent)',muted:'var(--muted2)'};
+  el.innerHTML = `<span style="color:${colors[color]||colors.muted}">${msg}</span>`;
+  if (color !== 'muted') setTimeout(() => el.innerHTML='', 5000);
+}
+
+// ── SSE EVENT STREAM ─────────────────────────────────────────────────────────
+function connectSSE() {
+  if (eventSource) eventSource.close();
+  eventSource = new EventSource('/api/events/stream');
+  eventSource.onmessage = function(e) {
+    const ev = JSON.parse(e.data);
+    if (ev.type === 'accident') handleAccidentEvent(ev);
+  };
+  eventSource.onerror = function() {
+    setTimeout(connectSSE, 5000);
+  };
+}
+
+function handleAccidentEvent(ev) {
+  incidentCount++;
+  document.getElementById('inc-badge').textContent = incidentCount;
+
+  // Flash camera overlay
+  const alertEl = document.getElementById('alert-' + ev.cam_id);
+  if (alertEl) {
+    alertEl.classList.add('show');
+    setTimeout(() => alertEl.classList.remove('show'), 5000);
+  }
+
+  // Add to feed
+  addToFeed(ev);
+
+  // Show toast
+  showToast(ev);
+}
+
+function addToFeed(ev) {
+  const feed = document.getElementById('event-feed');
+  const empty = feed.querySelector('.empty');
+  if (empty) empty.remove();
+
+  const div = document.createElement('div');
+  div.style.cssText = 'display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid rgba(0,220,130,.06);animation:slideIn .3s';
+  const sev = ev.severity || 'MEDIUM';
+  const time = (ev.timestamp||'').split(' ').pop() || new Date().toLocaleTimeString();
+  div.innerHTML = `
+    <span class="sev ${sev}">${sev}</span>
+    <span style="font-family:var(--font-m);font-size:11px;color:var(--accent)">${ev.cam_id}</span>
+    <span style="font-size:12px;flex:1">${ev.location||'Unknown'}</span>
+    <span style="font-family:var(--font-m);font-size:11px;color:var(--accent)">${((ev.confidence||0)*100).toFixed(1)}%</span>
+    <a class="gps-link" href="https://maps.google.com/?q=${ev.lat},${ev.lon}" target="_blank"><i class="fas fa-map-marker-alt"></i></a>
+    <span class="tbl-time">${time}</span>`;
+  feed.insertBefore(div, feed.firstChild);
+  if (feed.children.length > 50) feed.removeChild(feed.lastChild);
+}
+
+function showToast(ev) {
+  const container = document.getElementById('alert-container');
+  const toast = document.createElement('div');
+  toast.className = 'alert-toast';
+  const sev = ev.severity || 'MEDIUM';
+  const sevColors = {CRITICAL:'var(--critical)',HIGH:'var(--high)',MEDIUM:'var(--medium)'};
+  toast.style.borderColor = sevColors[sev] || 'var(--critical)';
+  toast.querySelector ? null : null;
+  toast.innerHTML = `
+    <div class="at-head">
+      <span class="at-icon">🚨</span>
+      <span class="at-title" style="color:${sevColors[sev]||'var(--critical)'}">ACCIDENT DETECTED — ${sev}</span>
+      <span class="at-close" onclick="this.closest('.alert-toast').remove()"><i class="fas fa-times"></i></span>
+    </div>
+    <div class="at-body">
+      <strong>${ev.location||'Unknown Location'}</strong><br>
+      Camera: ${ev.cam_id} | Confidence: ${((ev.confidence||0)*100).toFixed(1)}%<br>
+      ${(ev.timestamp||'').substring(11,19)} — Incident #${ev.incident_id||'?'} logged<br>
+      ${ev.trigger === 'upload_video' || ev.trigger === 'upload_image' ? '📎 Uploaded media detected' : '📷 Live camera alert'}
+    </div>
+    <a class="at-maps" href="https://maps.google.com/?q=${ev.lat||0},${ev.lon||0}" target="_blank">
+      <i class="fas fa-map-marker-alt"></i> Open in Google Maps
+    </a>`;
+  container.insertBefore(toast, container.firstChild);
+  if (container.children.length > 5) container.removeChild(container.lastChild);
+  setTimeout(() => toast.remove(), 12000);
+}
+
+// ── REFRESH ──────────────────────────────────────────────────────────────────
+function refreshAll() {
+  refreshStats();
+  loadCameras();
+}
+
+// ── INIT ─────────────────────────────────────────────────────────────────────
+async function init() {
+  await loadCameras();
+  await refreshStats();
+  connectSSE();
+  setInterval(refreshStats, 10000);
+  setInterval(loadCameras, 30000);
+}
+
+document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>

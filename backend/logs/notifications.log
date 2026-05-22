@@ -1,0 +1,69 @@
+2026-03-10T13:56:04.648927 [SIMULATED EMAIL] To: police@city.gov | Incident #1 | MEDIUM | PC Webcam – Live | Conf: 46.92% | GPS: 17.4847,78.5082
+2026-03-10T13:56:04.734721 [SIMULATED EMAIL] To: hospital@emergency.org | Incident #1 | MEDIUM | PC Webcam – Live | Conf: 46.92% | GPS: 17.4847,78.5082
+2026-03-10T13:56:04.803116 [SIMULATED EMAIL] To: traffic@city.gov | Incident #1 | MEDIUM | PC Webcam – Live | Conf: 46.92% | GPS: 17.4847,78.5082
+2026-03-10T13:57:12.274348 [SIMULATED EMAIL] To: police@city.gov | Incident #2 | MEDIUM | PC Webcam – Live | Conf: 46.31% | GPS: 17.4847,78.5082
+2026-03-10T13:57:12.343042 [SIMULATED EMAIL] To: hospital@emergency.org | Incident #2 | MEDIUM | PC Webcam – Live | Conf: 46.31% | GPS: 17.4847,78.5082
+2026-03-10T13:57:12.411756 [SIMULATED EMAIL] To: traffic@city.gov | Incident #2 | MEDIUM | PC Webcam – Live | Conf: 46.31% | GPS: 17.4847,78.5082
+2026-03-10T13:58:04.483607 [SIMULATED EMAIL] To: police@city.gov | Incident #3 | CRITICAL | PC Webcam – Live | Conf: 88.21% | GPS: 17.4847,78.5082
+2026-03-10T13:58:04.553578 [SIMULATED EMAIL] To: hospital@emergency.org | Incident #3 | CRITICAL | PC Webcam – Live | Conf: 88.21% | GPS: 17.4847,78.5082
+2026-03-10T13:58:04.636734 [SIMULATED EMAIL] To: traffic@city.gov | Incident #3 | CRITICAL | PC Webcam – Live | Conf: 88.21% | GPS: 17.4847,78.5082
+2026-03-10T13:59:06.919949 [SIMULATED EMAIL] To: police@city.gov | Incident #4 | CRITICAL | PC Webcam – Live | Conf: 88.88% | GPS: 17.4847,78.5082
+2026-03-10T13:59:07.162040 [SIMULATED EMAIL] To: hospital@emergency.org | Incident #4 | CRITICAL | PC Webcam – Live | Conf: 88.88% | GPS: 17.4847,78.5082
+2026-03-10T13:59:07.354309 [SIMULATED EMAIL] To: traffic@city.gov | Incident #4 | CRITICAL | PC Webcam – Live | Conf: 88.88% | GPS: 17.4847,78.5082
+2026-03-10T14:01:20.260976 [SIMULATED EMAIL] To: police@city.gov | Incident #5 | MEDIUM | PC Webcam – Live | Conf: 46.48% | GPS: 17.4847,78.5082
+2026-03-10T14:01:20.315336 [SIMULATED EMAIL] To: hospital@emergency.org | Incident #5 | MEDIUM | PC Webcam – Live | Conf: 46.48% | GPS: 17.4847,78.5082
+2026-03-10T14:01:20.376993 [SIMULATED EMAIL] To: traffic@city.gov | Incident #5 | MEDIUM | PC Webcam – Live | Conf: 46.48% | GPS: 17.4847,78.5082
+2026-03-10T14:02:01.175878 [SIMULATED EMAIL] To: police@city.gov | Incident #6 | MEDIUM | PC Webcam – Live | Conf: 46.92% | GPS: 17.4847,78.5082
+2026-03-10T14:02:01.217933 [SIMULATED EMAIL] To: hospital@emergency.org | Incident #6 | MEDIUM | PC Webcam – Live | Conf: 46.92% | GPS: 17.4847,78.5082
+2026-03-10T14:02:01.259501 [SIMULATED EMAIL] To: traffic@city.gov | Incident #6 | MEDIUM | PC Webcam – Live | Conf: 46.92% | GPS: 17.4847,78.5082
+2026-03-10T14:04:33.106770 [SIMULATED EMAIL] To: police@city.gov | Incident #7 | CRITICAL | PC Webcam – Live | Conf: 89.60% | GPS: 17.4847,78.5082
+2026-03-10T14:04:33.166350 [SIMULATED EMAIL] To: hospital@emergency.org | Incident #7 | CRITICAL | PC Webcam – Live | Conf: 89.60% | GPS: 17.4847,78.5082
+2026-03-10T14:04:33.223526 [SIMULATED EMAIL] To: traffic@city.gov | Incident #7 | CRITICAL | PC Webcam – Live | Conf: 89.60% | GPS: 17.4847,78.5082
+2026-03-24T14:04:03.426660 [SIMULATED EMAIL] To: police@city.gov | Incident #8 | HIGH | Uploaded Image | Conf: 69.45% | GPS: 17.385044,78.486671
+2026-03-24T14:04:03.530751 [SIMULATED EMAIL] To: hospital@emergency.org | Incident #8 | HIGH | Uploaded Image | Conf: 69.45% | GPS: 17.385044,78.486671
+2026-03-24T14:04:03.628202 [SIMULATED EMAIL] To: traffic@city.gov | Incident #8 | HIGH | Uploaded Image | Conf: 69.45% | GPS: 17.385044,78.486671
+2026-03-24T14:04:03.753435 [SIMULATED EMAIL] To: 23r21a12r2@mlrit.ac.in | Incident #8 | HIGH | Uploaded Image | Conf: 69.45% | GPS: 17.385044,78.486671
+2026-03-24T14:31:34.739942 [SIMULATED EMAIL] To: police@city.gov | Incident #9 | HIGH | Uploaded Image | Conf: 69.45% | GPS: 17.385044,78.486671
+2026-03-24T14:31:34.791184 [SIMULATED EMAIL] To: hospital@emergency.org | Incident #9 | HIGH | Uploaded Image | Conf: 69.45% | GPS: 17.385044,78.486671
+2026-03-24T14:31:34.844163 [SIMULATED EMAIL] To: traffic@city.gov | Incident #9 | HIGH | Uploaded Image | Conf: 69.45% | GPS: 17.385044,78.486671
+2026-03-24T14:31:34.894198 [SIMULATED EMAIL] To: 23r21a12r2@mlrit.ac.in | Incident #9 | HIGH | Uploaded Image | Conf: 69.45% | GPS: 17.385044,78.486671
+2026-03-24T14:34:18.240826 [SIMULATED EMAIL] To: police@city.gov | Incident #10 | MEDIUM | Uploaded Video | Conf: 50.16% | GPS: 17.385044,78.486671
+2026-03-24T14:34:18.298380 [SIMULATED EMAIL] To: hospital@emergency.org | Incident #10 | MEDIUM | Uploaded Video | Conf: 50.16% | GPS: 17.385044,78.486671
+2026-03-24T14:34:18.299378 [SIMULATED EMAIL] To: police@city.gov | Incident #11 | CRITICAL | Uploaded Video | Conf: 96.17% | GPS: 17.385044,78.486671
+2026-03-24T14:34:18.359523 [SIMULATED EMAIL] To: traffic@city.gov | Incident #10 | MEDIUM | Uploaded Video | Conf: 50.16% | GPS: 17.385044,78.486671
+2026-03-24T14:34:18.368464 [SIMULATED EMAIL] To: hospital@emergency.org | Incident #11 | CRITICAL | Uploaded Video | Conf: 96.17% | GPS: 17.385044,78.486671
+2026-03-24T14:34:18.378101 [SIMULATED EMAIL] To: police@city.gov | Incident #12 | CRITICAL | Uploaded Video | Conf: 90.37% | GPS: 17.385044,78.486671
+2026-03-24T14:34:18.408413 [SIMULATED EMAIL] To: 23r21a12r2@mlrit.ac.in | Incident #10 | MEDIUM | Uploaded Video | Conf: 50.16% | GPS: 17.385044,78.486671
+2026-03-24T14:34:18.434258 [SIMULATED EMAIL] To: traffic@city.gov | Incident #11 | CRITICAL | Uploaded Video | Conf: 96.17% | GPS: 17.385044,78.486671
+2026-03-24T14:34:18.460648 [SIMULATED EMAIL] To: hospital@emergency.org | Incident #12 | CRITICAL | Uploaded Video | Conf: 90.37% | GPS: 17.385044,78.486671
+2026-03-24T14:34:18.518988 [SIMULATED EMAIL] To: 23r21a12r2@mlrit.ac.in | Incident #11 | CRITICAL | Uploaded Video | Conf: 96.17% | GPS: 17.385044,78.486671
+2026-03-24T14:34:18.538209 [SIMULATED EMAIL] To: traffic@city.gov | Incident #12 | CRITICAL | Uploaded Video | Conf: 90.37% | GPS: 17.385044,78.486671
+2026-03-24T14:34:18.595786 [SIMULATED EMAIL] To: 23r21a12r2@mlrit.ac.in | Incident #12 | CRITICAL | Uploaded Video | Conf: 90.37% | GPS: 17.385044,78.486671
+2026-03-24T14:45:01.595106 [SIMULATED EMAIL] To: police@city.gov | Incident #13 | HIGH | Uploaded Image | Conf: 69.45% | GPS: 17.385044,78.486671
+2026-03-24T14:45:01.695410 [SIMULATED EMAIL] To: hospital@emergency.org | Incident #13 | HIGH | Uploaded Image | Conf: 69.45% | GPS: 17.385044,78.486671
+2026-03-24T14:45:01.770278 [SIMULATED EMAIL] To: traffic@city.gov | Incident #13 | HIGH | Uploaded Image | Conf: 69.45% | GPS: 17.385044,78.486671
+2026-03-24T14:45:01.827214 [SIMULATED EMAIL] To: 23r21a12r2@mlrit.ac.in | Incident #13 | HIGH | Uploaded Image | Conf: 69.45% | GPS: 17.385044,78.486671
+2026-03-24T15:45:17.565895 [SIMULATED EMAIL] To: police@city.gov | Incident #14 | HIGH | Uploaded Image | Conf: 69.45% | GPS: 17.385044,78.486671
+2026-03-24T15:45:17.705086 [SIMULATED EMAIL] To: hospital@emergency.org | Incident #14 | HIGH | Uploaded Image | Conf: 69.45% | GPS: 17.385044,78.486671
+2026-03-24T15:45:17.795261 [SIMULATED EMAIL] To: traffic@city.gov | Incident #14 | HIGH | Uploaded Image | Conf: 69.45% | GPS: 17.385044,78.486671
+2026-03-24T15:45:17.870192 [SIMULATED EMAIL] To: 23r21a12r2@mlrit.ac.in | Incident #14 | HIGH | Uploaded Image | Conf: 69.45% | GPS: 17.385044,78.486671
+2026-03-24T15:54:51.056572 [SIMULATED EMAIL] To: police@city.gov | Incident #15 | MEDIUM | Uploaded Video | Conf: 50.16% | GPS: 17.385044,78.486671
+2026-03-24T15:54:51.087573 [SIMULATED EMAIL] To: hospital@emergency.org | Incident #15 | MEDIUM | Uploaded Video | Conf: 50.16% | GPS: 17.385044,78.486671
+2026-03-24T15:54:51.097572 [SIMULATED EMAIL] To: police@city.gov | Incident #16 | CRITICAL | Uploaded Video | Conf: 96.17% | GPS: 17.385044,78.486671
+2026-03-24T15:54:51.141582 [SIMULATED EMAIL] To: traffic@city.gov | Incident #15 | MEDIUM | Uploaded Video | Conf: 50.16% | GPS: 17.385044,78.486671
+2026-03-24T15:54:51.148100 [SIMULATED EMAIL] To: hospital@emergency.org | Incident #16 | CRITICAL | Uploaded Video | Conf: 96.17% | GPS: 17.385044,78.486671
+2026-03-24T15:54:51.158101 [SIMULATED EMAIL] To: police@city.gov | Incident #17 | CRITICAL | Uploaded Video | Conf: 90.37% | GPS: 17.385044,78.486671
+2026-03-24T15:54:51.181464 [SIMULATED EMAIL] To: 23r21a12r2@mlrit.ac.in | Incident #15 | MEDIUM | Uploaded Video | Conf: 50.16% | GPS: 17.385044,78.486671
+2026-03-24T15:54:51.201755 [SIMULATED EMAIL] To: traffic@city.gov | Incident #16 | CRITICAL | Uploaded Video | Conf: 96.17% | GPS: 17.385044,78.486671
+2026-03-24T15:54:51.221756 [SIMULATED EMAIL] To: hospital@emergency.org | Incident #17 | CRITICAL | Uploaded Video | Conf: 90.37% | GPS: 17.385044,78.486671
+2026-03-24T15:54:51.264286 [SIMULATED EMAIL] To: 23r21a12r2@mlrit.ac.in | Incident #16 | CRITICAL | Uploaded Video | Conf: 96.17% | GPS: 17.385044,78.486671
+2026-03-24T15:54:51.275284 [SIMULATED EMAIL] To: traffic@city.gov | Incident #17 | CRITICAL | Uploaded Video | Conf: 90.37% | GPS: 17.385044,78.486671
+2026-03-24T15:54:51.313285 [SIMULATED EMAIL] To: 23r21a12r2@mlrit.ac.in | Incident #17 | CRITICAL | Uploaded Video | Conf: 90.37% | GPS: 17.385044,78.486671
+2026-05-22T23:20:49.482747 [SIMULATED EMAIL] To: police@city.gov | Incident #18 | MEDIUM | PC Webcam – Live | Conf: 45.64% | GPS: 17.4847,78.5082
+2026-05-22T23:20:49.537648 [SIMULATED EMAIL] To: hospital@emergency.org | Incident #18 | MEDIUM | PC Webcam – Live | Conf: 45.64% | GPS: 17.4847,78.5082
+2026-05-22T23:20:49.604950 [SIMULATED EMAIL] To: traffic@city.gov | Incident #18 | MEDIUM | PC Webcam – Live | Conf: 45.64% | GPS: 17.4847,78.5082
+2026-05-22T23:20:49.670550 [SIMULATED EMAIL] To: 23r21a12r2@mlrit.ac.in | Incident #18 | MEDIUM | PC Webcam – Live | Conf: 45.64% | GPS: 17.4847,78.5082
+2026-05-22T23:22:21.129296 [SIMULATED EMAIL] To: police@city.gov | Incident #19 | CRITICAL | PC Webcam – Live | Conf: 96.01% | GPS: 17.4847,78.5082
+2026-05-22T23:22:21.176917 [SIMULATED EMAIL] To: hospital@emergency.org | Incident #19 | CRITICAL | PC Webcam – Live | Conf: 96.01% | GPS: 17.4847,78.5082
+2026-05-22T23:22:21.225065 [SIMULATED EMAIL] To: traffic@city.gov | Incident #19 | CRITICAL | PC Webcam – Live | Conf: 96.01% | GPS: 17.4847,78.5082
+2026-05-22T23:22:21.286788 [SIMULATED EMAIL] To: 23r21a12r2@mlrit.ac.in | Incident #19 | CRITICAL | PC Webcam – Live | Conf: 96.01% | GPS: 17.4847,78.5082
