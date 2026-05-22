@@ -1,4 +1,4 @@
-# GuardNet Pro — Real-Time Accident Detection System
+# Accident_Detection_Pro — Real-Time Accident Detection System
 
 A complete ML-powered road accident detection and emergency notification system.
 
@@ -6,20 +6,20 @@ A complete ML-powered road accident detection and emergency notification system.
 
 | Feature | Status |
 |---|---|
-| Live Webcam Detection | ✅ |
-| Video File Upload Detection | ✅ |
-| Image Upload Detection | ✅ |
-| RTSP / IP Camera Support | ✅ |
-| Email Alerts with Evidence Photos | ✅ |
-| SMS Alerts (Twilio) | ✅ Optional |
-| Contact Management (Add/Edit/Delete) | ✅ |
-| SMTP Configuration from UI | ✅ |
-| GPS Location in Alerts | ✅ |
-| Google Maps Links | ✅ |
-| Real-Time Dashboard | ✅ |
-| Incident Log & History | ✅ |
-| Evidence Photo Archive | ✅ |
-| Multiple Camera Support | ✅ |
+| Live Webcam Detection |
+| Video File Upload Detection |
+| Image Upload Detection  |
+| RTSP / IP Camera Support |
+| Email Alerts with Evidence Photos |
+| SMS Alerts (Twilio) | Optional |
+| Contact Management (Add/Edit/Delete) | |
+| SMTP Configuration from UI |
+| GPS Location in Alerts |
+| Google Maps Links |
+| Real-Time Dashboard |
+| Incident Log & History |
+| Evidence Photo Archive |
+| Multiple Camera Support |
 
 ---
 
@@ -46,7 +46,7 @@ python app.py
 http://localhost:5050
 ```
 
----
+--
 
 ## 📧 Email Configuration
 
